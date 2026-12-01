@@ -5,6 +5,7 @@ const redis = new Redis({
   host: config.REDIS.HOST,
   port: config.REDIS.PORT,
   password: config.REDIS.PASSWORD || undefined,
+  maxRetriesPerRequest: null, // Add this
 });
 
 redis.on("connect", () => {

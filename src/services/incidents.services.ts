@@ -1,6 +1,7 @@
 
 import { DataSource } from "typeorm";
 import { Incident } from "../entities/incident.entity.js";
+import { addNotification } from "../config/bullmq.js";
 
 export class IncidentsService {
 
@@ -38,6 +39,7 @@ export class IncidentsService {
     }
 
     incident.status = "ACKNOWLEDGED";
+    incident.acknowledgedAt = new Date();
 
     return await this.incidentRepository.save(incident);
   }
@@ -54,8 +56,24 @@ export class IncidentsService {
     }
 
     incident.status = "RESOLVED";
+    incident.resolvedAt = new Date();
 
     return await this.incidentRepository.save(incident);
   }
 
+  async createIncidentService(data: Partial<Incident>): Promise<Incident> {
+
+    const incident = this.incidentRepository.create(data);
+
+    const savedIncident = await this.incidentRepository.save(incident);
+
+    // Add notification to BullMQ
+    const job = await addNotification({
+      incidentId: savedIncident.id,
+      message: "New incident created",
+      severity: savedIncident.severity,
+    });
+
+    return savedIncident;
+  }
 }

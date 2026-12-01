@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import "dotenv/config";
 import app from "./app.js";
+import "./config/bullmq.js";
 import { AppDataSource } from "./datasource/datasource.js";
 
 

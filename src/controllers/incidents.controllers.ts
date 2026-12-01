@@ -3,6 +3,9 @@ import { Request, Response } from "express";
 import { IncidentsService } from "../services/incidents.services.js";
 import { STATUS_CODE } from "../constant/status.code.js";
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export class IncidentsController {
   constructor(private readonly incidentService: IncidentsService) { }
 
@@ -39,7 +42,7 @@ export class IncidentsController {
     try {
       const { id } = req.params;
 
-      if (typeof id !== "string") {
+      if (typeof id !== "string" || !UUID_REGEX.test(id)) {
         return res.status(STATUS_CODE.BAD_REQUEST).json({
           success: false,
           message: "Invalid incident ID",
@@ -76,7 +79,7 @@ export class IncidentsController {
     try {
       const { id } = req.params;
 
-      if (typeof id !== "string") {
+      if (typeof id !== "string" || !UUID_REGEX.test(id)) {
         return res.status(STATUS_CODE.BAD_REQUEST).json({
           success: false,
           message: "Invalid incident ID",
@@ -92,6 +95,13 @@ export class IncidentsController {
       });
 
     } catch (error) {
+      if (error instanceof Error && error.message === "Incident not found") {
+        return res.status(STATUS_CODE.NOT_FOUND).json({
+          success: false,
+          message: "Incident not found",
+        });
+      }
+
       console.error(error);
 
       return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
@@ -106,7 +116,7 @@ export class IncidentsController {
     try {
       const { id } = req.params;
 
-      if (typeof id !== "string") {
+      if (typeof id !== "string" || !UUID_REGEX.test(id)) {
         return res.status(STATUS_CODE.BAD_REQUEST).json({
           success: false,
           message: "Invalid incident ID",
@@ -122,6 +132,13 @@ export class IncidentsController {
       });
 
     } catch (error) {
+      if (error instanceof Error && error.message === "Incident not found") {
+        return res.status(STATUS_CODE.NOT_FOUND).json({
+          success: false,
+          message: "Incident not found",
+        });
+      }
+
       console.error(error);
 
       return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({

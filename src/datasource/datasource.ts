@@ -15,6 +15,6 @@ export const AppDataSource = new DataSource({
 
   entities: [Rule, Incident, Event],
 
-  synchronize: false,
+  synchronize: true,
   logging: true
 })
